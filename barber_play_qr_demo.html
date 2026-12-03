@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barber Play QR – Demo</title>
+<style>
+:root{--bg:#101114;--panel:#1b1d22;--gold:#e7b85c;--muted:#aeb2bb;--line:#30343c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7f8;font:16px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:720px;margin:auto;padding:18px}.hero{background:linear-gradient(135deg,#27221a,#17191e);border:1px solid #4a3c25;border-radius:20px;padding:22px;margin:8px 0 18px}.brand{color:var(--gold);font-weight:800;letter-spacing:2px;font-size:13px}.hero h1{font-size:30px;margin:8px 0}.muted{color:var(--muted)}.section{margin:20px 0}.section h2{font-size:19px;margin:0 0 12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:9px 0}.service{display:flex;justify-content:space-between;gap:12px;align-items:center}.price{color:var(--gold);font-weight:800}.games{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.game{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;text-align:center}.emoji{font-size:32px;display:block;margin-bottom:7px}.btn{background:var(--gold);color:#171717;border:0;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer}.btn.secondary{background:#30343c;color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none}input{background:#101114;color:white;border:1px solid #444;border-radius:9px;padding:10px;width:100%;margin:5px 0 10px}label{font-size:13px;color:var(--muted)}.small{font-size:12px;color:var(--muted)}.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#211f1a;border-radius:8px;color:#e8dfcc}.tag{font-size:11px;color:#171717;background:var(--gold);padding:4px 8px;border-radius:20px;font-weight:800}.footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div class="brand">BARBER PLAY QR</div><h1 id="shopTitle">THE BARBER SHOP</h1><div class="muted" id="shopSub">Scan • Check prices • Play while you wait</div><div style="margin-top:14px"><span class="tag">DEMO VERSION</span></div></header>
+<section class="section"><h2>✂️ Services & Charges</h2><div id="services"></div></section>
+<section class="section"><h2>🎮 Play while you wait</h2><div class="games">
+<div class="game"><span class="emoji">♟️</span><b>Chess</b><p class="small">Online 1-vs-1 · Coming next</p><button class="btn secondary" onclick="coming('Chess')">Play</button></div>
+<div class="game"><span class="emoji">🎲</span><b>Ludo</b><p class="small">Online 1-vs-1 · Coming next</p><button class="btn secondary" onclick="coming('Ludo')">Play</button></div>
+<div class="game"><span class="emoji">🏎️</span><b>Racing</b><p class="small">Multiplayer · Coming later</p><button class="btn secondary" onclick="coming('Racing')">Play</button></div>
+<div class="game"><span class="emoji">🥊</span><b>Fighting</b><p class="small">Multiplayer · Coming later</p><button class="btn secondary" onclick="coming('Fighting')">Play</button></div>
+</div></section>
+<section class="section"><div class="notice">यह शुरुआती demo है। अभी कीमतें इसी फोन/ब्राउज़र में बदलती हैं। असली multi-shop login, online sync और multiplayer games अगली development में जुड़ेंगे।</div></section>
+<section class="section card" id="admin"><h2>🔐 Shop Admin – Demo</h2><p class="small">Demo PIN: 1234 (सिर्फ prototype; असली सुरक्षा नहीं)</p><div id="login"><label>Admin PIN</label><input id="pin" type="password" placeholder="Enter PIN"><button class="btn" onclick="login()">Open Admin</button></div><div id="editor" class="hidden"><label>Shop name</label><input id="editName"><label>Shop tagline</label><input id="editTag"><div id="editServices"></div><div class="row"><button class="btn" onclick="save()">Save changes</button><button class="btn secondary" onclick="addService()">+ Add service</button></div></div></section>
+<div class="footer">Barber Play QR · Multi-shop platform concept</div>
+</main>
+<script>
+const defaults={name:'THE BARBER SHOP',tag:'Scan • Check prices • Play while you wait',services:[{name:'Hair Cut',price:100},{name:'Beard Trim',price:50},{name:'Hair + Beard',price:130},{name:'Head Massage',price:80}]};
+const params=new URLSearchParams(location.search);const shop=params.get('shop')||'demo';const key='barber-play-'+shop;
+let data;try{data=JSON.parse(localStorage.getItem(key))||structuredClone(defaults)}catch(e){data=JSON.parse(JSON.stringify(defaults))}
+function render(){document.getElementById('shopTitle').textContent=data.name;document.getElementById('shopSub').textContent=data.tag;document.getElementById('services').innerHTML=data.services.map(s=>`<div class="card service"><span>${esc(s.name)}</span><span class="price">₹${Number(s.price)||0}</span></div>`).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function coming(g){alert(g+' multiplayer game is planned for the next development phase. This demo does not connect players yet.')}
+function login(){if(document.getElementById('pin').value!=='1234'){alert('Wrong demo PIN');return}document.getElementById('login').classList.add('hidden');document.getElementById('editor').classList.remove('hidden');document.getElementById('editName').value=data.name;document.getElementById('editTag').value=data.tag;drawEditor()}
+function drawEditor(){document.getElementById('editServices').innerHTML=data.services.map((s,i)=>`<div class="card"><label>Service ${i+1} name</label><input data-name="${i}" value="${esc(s.name)}"><label>Price (₹)</label><input data-price="${i}" type="number" min="0" value="${Number(s.price)||0}"><button class="btn secondary" onclick="removeService(${i})">Remove</button></div>`).join('')}
+function readEditor(){data.name=document.getElementById('editName').value.trim()||'BARBER SHOP';data.tag=document.getElementById('editTag').value.trim();document.querySelectorAll('[data-name]').forEach(el=>data.services[+el.dataset.name].name=el.value);document.querySelectorAll('[data-price]').forEach(el=>data.services[+el.dataset.price].price=Math.max(0,Number(el.value)||0))}
+function save(){readEditor();localStorage.setItem(key,JSON.stringify(data));render();alert('Saved on this browser only. Online sync is not set up yet.')}
+function addService(){readEditor();data.services.push({name:'New Service',price:0});drawEditor()}
+function removeService(i){readEditor();data.services.splice(i,1);drawEditor()}
+render();
+</script></body></html>
